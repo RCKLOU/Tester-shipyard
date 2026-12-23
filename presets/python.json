@@ -1,0 +1,38 @@
+{
+  "commands": {
+    "install": null,
+    "build": null,
+    "test": "python -m pytest --junitxml=reports/junit.xml",
+    "test_report": "reports/junit.xml",
+    "package": "python -m build --sdist --outdir {{out}}",
+    "package_output": "{{out}}",
+    "start_site": null
+  },
+  "change_kinds": [
+    {
+      "kind": "dependency",
+      "regex": "(^|/)(requirements[^/]*\\.txt|pyproject\\.toml|setup\\.(py|cfg)|Pipfile(\\.lock)?|poetry\\.lock|uv\\.lock)$"
+    },
+    {
+      "kind": "config",
+      "regex": "(^|/)(\\.env(\\..*)?|settings[^/]*\\.py|config/.*\\.(json|ya?ml|toml|ini))$"
+    },
+    {
+      "kind": "migration",
+      "regex": "(^|/)(migrations?|alembic/versions)/"
+    },
+    {
+      "kind": "test",
+      "regex": "(^|/)tests?/|(^|/)test_[^/]*\\.py$|_test\\.py$"
+    }
+  ],
+  "config_read_patterns": [
+    "os\\.environ\\[['\"]([^'\"]+)['\"]\\]",
+    "os\\.environ\\.get\\(['\"]([^'\"]+)['\"]",
+    "os\\.getenv\\(['\"]([^'\"]+)['\"]"
+  ],
+  "smoke": {
+    "login_url_regex": "/(login|signin)\\b",
+    "allow_origins": []
+  }
+}

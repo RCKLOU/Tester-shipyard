@@ -1,0 +1,63 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`recovery run plan > snapshot (en) 1`] = `
+"# Recovery plan: demo
+
+Site: prod. Release: run-1.
+
+## What happened
+
+- Last version known to work: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+- Version that was being put on the site: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.
+- What was reported about the deployment: failed.
+- Backup record: reference nightly-0412; covers program, database; restorable: yes.
+- This change included database changes. Restoring the program alone does not undo them.
+
+## What to do
+
+1. Stop. Do not run any more deployment steps.
+2. Tell the person in charge that the deployment needs recovery.
+3. Put the last working version back, using 90_rollback.ps1 and the recovery steps in 05_recovery-plan.md.
+4. Open the site and check the version number and that the site loads.
+5. Fill in rollback-checklist.template.json (in the same folder as this plan): write PASS and what you saw next to both items, the version number and the site.
+6. Pick the one result below that is true, and give it to the person who records the result.
+
+## The four possible results
+
+1. Rolled back: the last working version is back and both items in rollback-checklist.template.json are PASS with what you saw.
+2. Failed: you tried to roll back and it did not work.
+3. Unknown: you cannot tell whether the site is back to the last working version.
+4. Handed over to a new fix version: the failed version stays as it is and a new fix version replaces it. A note saying which one is required.
+"
+`;
+
+exports[`recovery run plan > snapshot (zh-TW) 1`] = `
+"# 復原計畫：demo
+
+站台：prod。版本批次：run-1。
+
+## 發生了什麼事
+
+- 上一個確定正常的版本：aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa。
+- 原本要放上站台的版本：bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb。
+- 部署的回報結果：failed。
+- 備份紀錄：編號 nightly-0412；範圍 program, database；可還原：yes。
+- 這次變更包含資料庫異動。只還原程式不會還原資料庫。
+
+## 要做的事
+
+1. 先停下來，不要再執行任何部署步驟。
+2. 通知負責人，說明部署需要復原。
+3. 用 90_rollback.ps1 與 05_recovery-plan.md 的復原步驟，放回上一個正常的版本。
+4. 開啟網站，確認版本號碼正確、網站打得開。
+5. 填寫 rollback-checklist.template.json（和這份計畫在同一個資料夾）：兩個項目（版本號碼、站台）都寫上 PASS，並寫下你看到的內容。
+6. 從下面選出符合實際情況的一種結果，交給負責記錄結果的人。
+
+## 四種可能的結果
+
+1. 已回滾：上一個正常的版本已放回，rollback-checklist.template.json 的兩個項目都是 PASS 並寫下所見內容。
+2. 失敗：你試過回滾，但沒有成功。
+3. 不確定：你無法判斷站台是否已回到上一個正常的版本。
+4. 改由新的修正版本接手：失敗的版本維持原狀，由新的修正版本取代。必須寫明是哪一個版本。
+"
+`;

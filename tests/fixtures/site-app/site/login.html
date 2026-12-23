@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>合成登入</title>
+<h1>合成系統登入（測試資料）</h1>
+<label>角色 <select id="role"><option value="staff">一般人員</option><option value="admin">管理者</option></select></label>
+<input id="acct" name="acct" placeholder="帳號"><input id="pw" name="pw" type="password" placeholder="密碼">
+<button id="go" onclick="document.cookie='syn_role='+document.getElementById('role').value+';path=/';location.href='/home.html'">登入</button>

@@ -1,0 +1,10 @@
+{
+  "name": "shipyard-oss-example-node-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small static site used in the shipyard-oss walkthrough.",
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node test.js"
+  }
+}

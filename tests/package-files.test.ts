@@ -1,0 +1,30 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { expect, test } from 'vitest';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const built = fs.existsSync(path.join(ROOT, 'dist', 'cli.js'));
+
+(built ? test : test.skip)(
+  built ? 'npm pack ships the CLI, both READMEs and the templates, and no source, tests or docs' : 'npm pack contents (skipped: run npm run build first)',
+  () => {
+    const r = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8', shell: process.platform === 'win32' });
+    expect(r.status, r.stderr).toBe(0);
+    const files: string[] = JSON.parse(r.stdout)[0].files.map((f: { path: string }) => f.path.split(path.sep).join('/'));
+    for (const f of ['dist/cli.js', 'README.md', 'README.zh-TW.md', 'LICENSE', 'package.json', 'templates/pr/gitlab.md']) expect(files).toContain(f);
+    expect(files.filter((f) => /^(src|tests|legacy|docs|examples|tools|\.github)\//.test(f))).toEqual([]);
+  },
+  60000,
+);
+
+test('package.json points at the public repository and builds before publish', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  expect(pkg.repository).toEqual({ type: 'git', url: 'git+https://github.com/chiyuan-Lo/Tester-shipyard.git' });
+  expect(pkg.homepage).toBe('https://github.com/chiyuan-Lo/Tester-shipyard#readme');
+  expect(pkg.bugs).toEqual({ url: 'https://github.com/chiyuan-Lo/Tester-shipyard/issues' });
+  expect(pkg.scripts.prepublishOnly).toBe('npm run build');
+  // A scoped package is private by default; without this the first publish is refused.
+  expect(pkg.publishConfig).toEqual({ access: 'public' });
+  expect(pkg.keywords).toEqual(['delivery', 'pull-request', 'release', 'claude-code', 'codex', 'cli']);
+});

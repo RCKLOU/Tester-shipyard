@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>合成查詢</title>
+<script>if(!/syn_role=\w+/.test(document.cookie))location.href='/login.html';</script>
+<h1>合成查詢頁</h1>
+<select id="area"><option>全部</option><option>甲區</option></select>
+<button id="search" onclick="setTimeout(function(){document.getElementById('result').textContent='查詢完成：3 筆合成資料';var t=document.getElementById('grid');t.innerHTML='<tr><td>A</td></tr><tr><td>B</td></tr><tr><td>C</td></tr>'},400)">查詢</button>
+<input id="otp-code" name="otp" placeholder="合成驗證碼欄位（測試用）">
+<p id="result"></p><table id="grid"></table>

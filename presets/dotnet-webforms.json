@@ -1,0 +1,68 @@
+{
+  "commands": {
+    "install": null,
+    "build": null,
+    "test": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/shipyard/test.ps1",
+    "test_report": "TestResults/junit.xml",
+    "package": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/shipyard/package.ps1 -Out {{out}}",
+    "package_output": "{{out}}",
+    "start_site": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/shipyard/site.ps1",
+    "stage_start": "\"%ProgramFiles%\\IIS Express\\iisexpress.exe\" /path:{{site_dir}} /port:{{port}}"
+  },
+  "change_kinds": [
+    {
+      "kind": "dependency",
+      "regex": "(\\.(cs|vb)proj|\\.sln|(^|/)(packages\\.config|nuget\\.config)|(^|/)bin/.*\\.dll)$"
+    },
+    {
+      "kind": "config",
+      "regex": "(^|/)(web|app)(\\.[^/]+)?\\.config$"
+    },
+    {
+      "kind": "migration",
+      "regex": "\\.sql$"
+    },
+    {
+      "kind": "test",
+      "regex": "(^|/)[^/]*\\.Tests?/"
+    }
+  ],
+  "config_read_patterns": [
+    "ConfigurationManager\\.AppSettings\\[[\"']([^\"']+)[\"']\\]",
+    "ConfigurationManager\\.ConnectionStrings\\[[\"']([^\"']+)[\"']\\]",
+    "WebConfigurationManager\\.AppSettings\\[[\"']([^\"']+)[\"']\\]"
+  ],
+  "package": {
+    "forbidden_paths": [
+      "Web.config",
+      "*.pdb"
+    ],
+    "required": [
+      "bin/*.dll"
+    ]
+  },
+  "prod_verify": {
+    "page_extensions": [
+      ".aspx"
+    ],
+    "web_root": ""
+  },
+  "delivery": {
+    "checklist": [
+      {
+        "id": "error-log-clean",
+        "phase": "immediate",
+        "how": "Open the site's error log (Windows Event Viewer > Application, or the application's own log) and confirm there is no new error since the deploy."
+      },
+      {
+        "id": "app-pool-running",
+        "phase": "immediate",
+        "how": "In IIS Manager, confirm the site's application pool is Started."
+      }
+    ]
+  },
+  "smoke": {
+    "login_url_regex": "/(login|signin)(\\.aspx)?\\b",
+    "allow_origins": []
+  }
+}

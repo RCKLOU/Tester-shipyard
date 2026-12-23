@@ -1,0 +1,55 @@
+{
+  "name": "@chiyuan-lo/shipyard-oss",
+  "version": "0.1.0",
+  "description": "Delivery-gate CLI: test a PR before merge, package, and hand over.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chiyuan-Lo/Tester-shipyard.git"
+  },
+  "homepage": "https://github.com/chiyuan-Lo/Tester-shipyard#readme",
+  "bugs": {
+    "url": "https://github.com/chiyuan-Lo/Tester-shipyard/issues"
+  },
+  "keywords": [
+    "delivery",
+    "pull-request",
+    "release",
+    "claude-code",
+    "codex",
+    "cli"
+  ],
+  "type": "module",
+  "bin": {
+    "shipyard-oss": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "roles",
+    "templates",
+    "presets"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.10"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "playwright": "^1.65.2",
+    "zod": "^4.6.7"
+  }
+}

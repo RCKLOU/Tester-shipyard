@@ -1,0 +1,9 @@
+{
+  "name": "site-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node serve.js",
+    "test": "node test.js"
+  }
+}
