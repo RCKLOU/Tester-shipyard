@@ -1,0 +1,397 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`snapshots > renderMigrationBatch linux 1`] = `
+"#!/usr/bin/env bash
+set -euo pipefail
+# shipyard-oss migration batch before. Generated; do not edit.
+ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+sha_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum < "$1" | cut -d" " -f1
+  else shasum -a 256 < "$1" | cut -d" " -f1; fi
+}
+NAMES=('01_a.sql' '02_b.sql')
+SHAS=('ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb' '3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d')
+printf '%s\\n' 'Migration files to run (before), with SHA-256:'
+for i in "\${!NAMES[@]}"; do printf '%s  %s\\n' "\${NAMES[$i]}" "\${SHAS[$i]}"; done
+for i in "\${!NAMES[@]}"; do
+  p='migrations/before/'"\${NAMES[$i]}"
+  if [ ! -f "$p" ]; then printf '%s %s\\n' 'Missing file:' "\${NAMES[$i]}"; exit 1; fi
+  if [ "$(sha_of "$p")" != "\${SHAS[$i]}" ]; then printf '%s %s\\n' 'SHA-256 does not match:' "\${NAMES[$i]}"; exit 1; fi
+done
+printf '%s' 'Type YES and press Enter to run them. Anything else cancels: '
+answer=''
+IFS= read -r answer || true
+answer="\${answer%$'\\r'}"
+[ -t 0 ] || printf '\\n'
+if [ "$answer" != 'YES' ]; then printf '%s\\n' 'Cancelled. Nothing was run.'; exit 1; fi
+mkdir -p logs
+for i in "\${!NAMES[@]}"; do
+name="\${NAMES[$i]}"
+sum="\${SHAS[$i]}"
+f='migrations/before/'"$name"
+log='logs/before-'"$name.log"
+if [ -f "$log" ] && [ "$(tail -n 1 "$log")" = "PASS $sum" ]; then printf 'SKIP %s\\n' "$name"; continue; fi
+printf '%s %s\\n' 'Running:' "$name"
+set +e
+(
+sqltool --file "$f"
+) 2>&1 | tee "$log"
+rc=\${PIPESTATUS[0]}
+set -e
+if [ -s "$log" ] && [ -n "$(tail -c 1 "$log")" ]; then printf '\\n' | tee -a "$log"; fi
+if [ "$rc" -eq 0 ]; then printf 'PASS %s\\n' "$sum" | tee -a "$log"; else printf 'FAIL %s\\n' "$rc" | tee -a "$log"; printf '%s %s\\n' 'Stopped. Fix the problem, then run this script again; files that passed are skipped. Failed file:' "$name"; exit "$rc"; fi
+done
+printf '%s\\n' 'All migration files ran.'
+"
+`;
+
+exports[`snapshots > renderMigrationBatch linux 2`] = `
+"#!/usr/bin/env bash
+set -euo pipefail
+# shipyard-oss migration batch rollback. Generated; do not edit.
+ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+sha_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum < "$1" | cut -d" " -f1
+  else shasum -a 256 < "$1" | cut -d" " -f1; fi
+}
+NAMES=('01_a.sql' '02_b.sql')
+SHAS=('ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb' '3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d')
+printf '%s\\n' '要執行的資料庫異動檔（rollback）與 SHA-256：'
+for i in "\${!NAMES[@]}"; do printf '%s  %s\\n' "\${NAMES[$i]}" "\${SHAS[$i]}"; done
+for i in "\${!NAMES[@]}"; do
+  p='migrations/rollback/'"\${NAMES[$i]}"
+  if [ ! -f "$p" ]; then printf '%s %s\\n' '找不到檔案：' "\${NAMES[$i]}"; exit 1; fi
+  if [ "$(sha_of "$p")" != "\${SHAS[$i]}" ]; then printf '%s %s\\n' 'SHA-256 不符：' "\${NAMES[$i]}"; exit 1; fi
+done
+printf '%s' '輸入 ROLLBACK 再按 Enter 開始執行，輸入其他內容會取消：'
+answer=''
+IFS= read -r answer || true
+answer="\${answer%$'\\r'}"
+[ -t 0 ] || printf '\\n'
+if [ "$answer" != 'ROLLBACK' ]; then printf '%s\\n' '已取消，沒有執行任何檔案。'; exit 1; fi
+mkdir -p logs
+for i in "\${!NAMES[@]}"; do
+name="\${NAMES[$i]}"
+sum="\${SHAS[$i]}"
+f='migrations/rollback/'"$name"
+log='logs/rollback-'"$name.log"
+if [ -f "$log" ] && [ "$(tail -n 1 "$log")" = "PASS $sum" ]; then printf 'SKIP %s\\n' "$name"; continue; fi
+printf '%s %s\\n' '執行中：' "$name"
+set +e
+(
+sqltool --file "$f"
+) 2>&1 | tee "$log"
+rc=\${PIPESTATUS[0]}
+set -e
+if [ -s "$log" ] && [ -n "$(tail -c 1 "$log")" ]; then printf '\\n' | tee -a "$log"; fi
+if [ "$rc" -eq 0 ]; then printf 'PASS %s\\n' "$sum" | tee -a "$log"; else printf 'FAIL %s\\n' "$rc" | tee -a "$log"; printf '%s %s\\n' '已停止。排除問題後再執行一次這個腳本，已成功的檔案會跳過。失敗的檔案：' "$name"; exit "$rc"; fi
+done
+printf '%s\\n' '資料庫異動檔都執行完成。'
+"
+`;
+
+exports[`snapshots > renderMigrationBatch windows 1`] = `
+"$ErrorActionPreference = 'Stop'
+# shipyard-oss migration batch before. Generated; do not edit.
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+$Root = Split-Path -Parent $PSScriptRoot
+function Get-Sha([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+$Utf8 = New-Object System.Text.UTF8Encoding $false
+$Names = @('01_a.sql', '02_b.sql')
+$Shas = @('ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', '3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d')
+function Add-Log([string]$Log, [string]$Line) { Write-Host $Line; [System.IO.File]::AppendAllText($Log, $Line + "\`n", $Utf8) }
+Push-Location -LiteralPath $Root
+try {
+Write-Host 'Migration files to run (before), with SHA-256:'
+for ($i = 0; $i -lt $Names.Count; $i++) { Write-Host ($Names[$i] + '  ' + $Shas[$i]) }
+for ($i = 0; $i -lt $Names.Count; $i++) {
+  $p = Join-Path $Root ('migrations\\before\\' + $Names[$i])
+  if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { Write-Host ('Missing file:' + ' ' + $Names[$i]); exit 1 }
+  if ((Get-Sha $p) -ne $Shas[$i]) { Write-Host ('SHA-256 does not match:' + ' ' + $Names[$i]); exit 1 }
+}
+Write-Host -NoNewline 'Type YES and press Enter to run them. Anything else cancels: '
+$answer = [Console]::In.ReadLine()
+if ($null -eq $answer) { $answer = '' }
+if ([Console]::IsInputRedirected) { Write-Host '' }
+if ($answer -cne 'YES') { Write-Host 'Cancelled. Nothing was run.'; exit 1 }
+[void][System.IO.Directory]::CreateDirectory((Join-Path $Root 'logs'))
+for ($i = 0; $i -lt $Names.Count; $i++) {
+$name = $Names[$i]
+$sum = $Shas[$i]
+$f = 'migrations\\before\\' + $name
+$log = Join-Path $Root ('logs\\before-' + $name + '.log')
+if (Test-Path -LiteralPath $log -PathType Leaf) {
+  $lines = [System.IO.File]::ReadAllLines($log)
+  if ($lines.Count -gt 0 -and $lines[-1] -ceq ('PASS ' + $sum)) { Write-Host ('SKIP ' + $name); continue }
+}
+Write-Host ('Running:' + ' ' + $name)
+[System.IO.File]::WriteAllText($log, '', $Utf8)
+$rc = 0
+$psFailed = $false
+$global:LASTEXITCODE = 0
+$ErrorActionPreference = 'Continue'
+try {
+& {
+sqltool --file $f
+} 2>&1 | ForEach-Object {
+  if ($_ -is [System.Management.Automation.ErrorRecord] -and -not ($_.Exception -is [System.Management.Automation.RemoteException] -and $_.FullyQualifiedErrorId -like 'NativeCommandError*')) { $psFailed = $true }
+  Add-Log $log "$_"
+}
+$rc = [int]$global:LASTEXITCODE
+if ($rc -eq 0 -and $psFailed) { $rc = 1 }
+} catch { Add-Log $log "$_"; $rc = 1 }
+finally { $ErrorActionPreference = 'Stop' }
+if ($rc -eq 0) { Add-Log $log ('PASS ' + $sum) } else { Add-Log $log ('FAIL ' + $rc) }
+if ($rc -ne 0) { Write-Host ('Stopped. Fix the problem, then run this script again; files that passed are skipped. Failed file:' + ' ' + $name); exit $rc }
+}
+Write-Host 'All migration files ran.'
+} finally { Pop-Location }
+"
+`;
+
+exports[`snapshots > renderMigrationBatch windows 2`] = `
+"$ErrorActionPreference = 'Stop'
+# shipyard-oss migration batch rollback. Generated; do not edit.
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+$Root = Split-Path -Parent $PSScriptRoot
+function Get-Sha([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+$Utf8 = New-Object System.Text.UTF8Encoding $false
+$Names = @('01_a.sql', '02_b.sql')
+$Shas = @('ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb', '3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d')
+function Add-Log([string]$Log, [string]$Line) { Write-Host $Line; [System.IO.File]::AppendAllText($Log, $Line + "\`n", $Utf8) }
+Push-Location -LiteralPath $Root
+try {
+Write-Host '要執行的資料庫異動檔（rollback）與 SHA-256：'
+for ($i = 0; $i -lt $Names.Count; $i++) { Write-Host ($Names[$i] + '  ' + $Shas[$i]) }
+for ($i = 0; $i -lt $Names.Count; $i++) {
+  $p = Join-Path $Root ('migrations\\rollback\\' + $Names[$i])
+  if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { Write-Host ('找不到檔案：' + ' ' + $Names[$i]); exit 1 }
+  if ((Get-Sha $p) -ne $Shas[$i]) { Write-Host ('SHA-256 不符：' + ' ' + $Names[$i]); exit 1 }
+}
+Write-Host -NoNewline '輸入 ROLLBACK 再按 Enter 開始執行，輸入其他內容會取消：'
+$answer = [Console]::In.ReadLine()
+if ($null -eq $answer) { $answer = '' }
+if ([Console]::IsInputRedirected) { Write-Host '' }
+if ($answer -cne 'ROLLBACK') { Write-Host '已取消，沒有執行任何檔案。'; exit 1 }
+[void][System.IO.Directory]::CreateDirectory((Join-Path $Root 'logs'))
+for ($i = 0; $i -lt $Names.Count; $i++) {
+$name = $Names[$i]
+$sum = $Shas[$i]
+$f = 'migrations\\rollback\\' + $name
+$log = Join-Path $Root ('logs\\rollback-' + $name + '.log')
+if (Test-Path -LiteralPath $log -PathType Leaf) {
+  $lines = [System.IO.File]::ReadAllLines($log)
+  if ($lines.Count -gt 0 -and $lines[-1] -ceq ('PASS ' + $sum)) { Write-Host ('SKIP ' + $name); continue }
+}
+Write-Host ('執行中：' + ' ' + $name)
+[System.IO.File]::WriteAllText($log, '', $Utf8)
+$rc = 0
+$psFailed = $false
+$global:LASTEXITCODE = 0
+$ErrorActionPreference = 'Continue'
+try {
+& {
+sqltool --file $f
+} 2>&1 | ForEach-Object {
+  if ($_ -is [System.Management.Automation.ErrorRecord] -and -not ($_.Exception -is [System.Management.Automation.RemoteException] -and $_.FullyQualifiedErrorId -like 'NativeCommandError*')) { $psFailed = $true }
+  Add-Log $log "$_"
+}
+$rc = [int]$global:LASTEXITCODE
+if ($rc -eq 0 -and $psFailed) { $rc = 1 }
+} catch { Add-Log $log "$_"; $rc = 1 }
+finally { $ErrorActionPreference = 'Stop' }
+if ($rc -eq 0) { Add-Log $log ('PASS ' + $sum) } else { Add-Log $log ('FAIL ' + $rc) }
+if ($rc -ne 0) { Write-Host ('已停止。排除問題後再執行一次這個腳本，已成功的檔案會跳過。失敗的檔案：' + ' ' + $name); exit $rc }
+}
+Write-Host '資料庫異動檔都執行完成。'
+} finally { Pop-Location }
+"
+`;
+
+exports[`snapshots > renderSection linux 1`] = `
+"#!/usr/bin/env bash
+set -euo pipefail
+# shipyard-oss deploy steps. Generated; do not edit.
+ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+printf '%s\\n' ''
+printf '%s\\n' 'Step 1: It'\\''s $HOME \`x\` "y"'
+set +e
+(
+copy-site 'package' --tag 'abc123'
+)
+rc=$?
+set -e
+if [ "$rc" -ne 0 ]; then printf '%s %s\\n' 'Step 1 failed. Exit code:' "$rc"; exit "$rc"; fi
+printf '%s\\n' 'Expected: expected b1'
+printf '%s\\n' 'Stop if: stop b1'
+
+printf '%s\\n' ''
+printf '%s\\n' 'Step 2: Run the before migrations'
+set +e
+(
+bash "$ROOT"/'scripts/30_migrations-before.sh'
+)
+rc=$?
+set -e
+if [ "$rc" -ne 0 ]; then printf '%s %s\\n' 'Step 2 failed. Exit code:' "$rc"; exit "$rc"; fi
+printf '%s\\n' 'Expected: expected migrations-before'
+printf '%s\\n' 'Stop if: stop migrations-before'
+
+printf '%s\\n' ''
+printf '%s\\n' 'Step 3: Look at the home page'
+printf '%s\\n' 'Expected: expected note'
+printf '%s\\n' 'Stop if: stop note'
+
+printf '%s\\n' ''
+printf '%s\\n' 'All steps in this script are done.'
+"
+`;
+
+exports[`snapshots > renderSection linux 2`] = `
+"#!/usr/bin/env bash
+set -euo pipefail
+# shipyard-oss backup steps. Generated; do not edit.
+ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+printf '%s\\n' ''
+printf '%s\\n' '步驟 1：It'\\''s $HOME \`x\` "y"'
+set +e
+(
+copy-site 'package' --tag 'abc123'
+)
+rc=$?
+set -e
+if [ "$rc" -ne 0 ]; then printf '%s %s\\n' '步驟 1 失敗。結束碼：' "$rc"; exit "$rc"; fi
+printf '%s\\n' '預期結果：expected b1'
+printf '%s\\n' '出現以下情況就停止：stop b1'
+
+printf '%s\\n' ''
+printf '%s\\n' '這個腳本的步驟都完成了。'
+"
+`;
+
+exports[`snapshots > renderSection windows 1`] = `
+"$ErrorActionPreference = 'Stop'
+# shipyard-oss deploy steps. Generated; do not edit.
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+$Root = Split-Path -Parent $PSScriptRoot
+Push-Location -LiteralPath $Root
+try {
+
+Write-Host ''
+Write-Host 'Step 1: It''s $HOME \`x\` "y"'
+$global:LASTEXITCODE = 0
+try {
+copy-site 'package' --tag 'abc123'
+$rc = [int]$global:LASTEXITCODE
+} catch { Write-Host "$_"; $rc = 1 }
+if ($rc -ne 0) { Write-Host ('Step 1 failed. Exit code:' + ' ' + $rc); exit $rc }
+Write-Host 'Expected: expected b1'
+Write-Host 'Stop if: stop b1'
+
+Write-Host ''
+Write-Host 'Step 2: Run the before migrations'
+$global:LASTEXITCODE = 0
+try {
+& (Join-Path $Root 'scripts\\30_migrations-before.ps1')
+$rc = [int]$global:LASTEXITCODE
+} catch { Write-Host "$_"; $rc = 1 }
+if ($rc -ne 0) { Write-Host ('Step 2 failed. Exit code:' + ' ' + $rc); exit $rc }
+Write-Host 'Expected: expected migrations-before'
+Write-Host 'Stop if: stop migrations-before'
+
+Write-Host ''
+Write-Host 'Step 3: Look at the home page'
+Write-Host 'Expected: expected note'
+Write-Host 'Stop if: stop note'
+
+Write-Host ''
+Write-Host 'All steps in this script are done.'
+} finally { Pop-Location }
+"
+`;
+
+exports[`snapshots > renderSection windows 2`] = `
+"$ErrorActionPreference = 'Stop'
+# shipyard-oss backup steps. Generated; do not edit.
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+$Root = Split-Path -Parent $PSScriptRoot
+Push-Location -LiteralPath $Root
+try {
+
+Write-Host ''
+Write-Host '步驟 1：It''s $HOME \`x\` "y"'
+$global:LASTEXITCODE = 0
+try {
+copy-site 'package' --tag 'abc123'
+$rc = [int]$global:LASTEXITCODE
+} catch { Write-Host "$_"; $rc = 1 }
+if ($rc -ne 0) { Write-Host ('步驟 1 失敗。結束碼：' + ' ' + $rc); exit $rc }
+Write-Host '預期結果：expected b1'
+Write-Host '出現以下情況就停止：stop b1'
+
+Write-Host ''
+Write-Host '這個腳本的步驟都完成了。'
+} finally { Pop-Location }
+"
+`;
+
+exports[`snapshots > renderVerifyPackage linux 1`] = `
+"#!/usr/bin/env bash
+set -euo pipefail
+# shipyard-oss package check (read-only). Generated; do not edit.
+ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+sha_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum < "$1" | cut -d" " -f1
+  else shasum -a 256 < "$1" | cut -d" " -f1; fi
+}
+check() {
+  if [ ! -f "$1" ]; then printf '%s %s\\n' 'Missing file:' "$1"; exit 1; fi
+  if [ "$(sha_of "$1")" != "$2" ]; then printf '%s %s\\n' 'SHA-256 does not match:' "$1"; exit 1; fi
+}
+check 'package/index.html' 'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb'
+check 'migrations/before/01_a.sql' '3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d'
+KNOWN=('package/index.html' 'migrations/before/01_a.sql')
+is_known() {
+  for k in \${KNOWN[@]+"\${KNOWN[@]}"}; do if [ "$k" = "$1" ]; then return 0; fi; done
+  return 1
+}
+if [ -d package ]; then
+  while IFS= read -r f; do
+    if ! is_known "$f"; then printf '%s %s\\n' 'File is not on the package list:' "$f"; exit 1; fi
+  done < <(find package -type f | LC_ALL=C sort)
+fi
+printf '%s\\n' 'All 2 files match their SHA-256.'
+"
+`;
+
+exports[`snapshots > renderVerifyPackage windows 1`] = `
+"$ErrorActionPreference = 'Stop'
+# shipyard-oss package check (read-only). Generated; do not edit.
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+$Root = Split-Path -Parent $PSScriptRoot
+function Get-Sha([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+function Test-One([string]$Rel, [string]$Want) {
+  $p = Join-Path $Root $Rel
+  if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { Write-Host ('Missing file:' + ' ' + $Rel); exit 1 }
+  if ((Get-Sha $p) -ne $Want) { Write-Host ('SHA-256 does not match:' + ' ' + $Rel); exit 1 }
+}
+Test-One 'package/index.html' 'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb'
+Test-One 'migrations/before/01_a.sql' '3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d'
+$Known = @('package/index.html', 'migrations/before/01_a.sql')
+$Pkg = Join-Path $Root 'package'
+if (Test-Path -LiteralPath $Pkg -PathType Container) {
+  foreach ($f in (Get-ChildItem -LiteralPath $Pkg -Recurse -File -Force)) {
+    $rel = $f.FullName.Substring($Root.Length).TrimStart([char]92, [char]47).Replace([string][char]92, '/')
+    if ($Known -notcontains $rel) { Write-Host ('File is not on the package list:' + ' ' + $rel); exit 1 }
+  }
+}
+Write-Host 'All 2 files match their SHA-256.'
+"
+`;

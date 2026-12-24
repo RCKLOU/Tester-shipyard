@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "project_id": "<UNKNOWN: project id>",
+  "target_id": "<UNKNOWN: target id>",
+  "os": "windows",
+  "status": "DRAFT",
+  "backup_items": ["program", "config", "database"],
+  "migration_command": "sqlcmd -S '<UNKNOWN: SQL Server instance>' -d '<UNKNOWN: database>' -E -b -f 65001 -i \"{{file}}\"",
+  "sections": {
+    "backup": [
+      {
+        "id": "backup-site",
+        "action": "Copy the live site folder, Web.config included, to a dated backup folder",
+        "run": "Copy-Item -Recurse -Path '<UNKNOWN: site folder, for example D:\\Sites\\App>' -Destination ('<UNKNOWN: backup folder>\\site-' + (Get-Date -Format yyyyMMdd-HHmm))",
+        "expected": "the backup folder holds the whole site, Web.config included",
+        "stop_if": "the copy fails or the disk is full"
+      },
+      {
+        "id": "backup-database",
+        "action": "Back up the database: BACKUP DATABASE [<UNKNOWN: database>] TO DISK = N'<UNKNOWN: backup file>.bak' WITH COPY_ONLY, CHECKSUM (the DBA runs it in SSMS or sqlcmd)",
+        "expected": "the .bak file exists and the backup message reports success",
+        "stop_if": "the backup fails or reports a checksum error"
+      }
+    ],
+    "deploy": [
+      {
+        "id": "migrations-before",
+        "action": "Run the database scripts that go before the switch: one sqlcmd call per file, stops at the first error. A script saved in Big5 needs -f 950 instead of -f 65001 in migration_command",
+        "run": "{{migrations}}",
+        "expected": "every script reports success",
+        "stop_if": "any script fails; do not switch the program"
+      },
+      {
+        "id": "stop-site",
+        "action": "Stop the application pool",
+        "run": "Import-Module WebAdministration; Stop-WebAppPool -Name '<UNKNOWN: application pool>'",
+        "expected": "the pool state is Stopped",
+        "stop_if": "the pool does not stop"
+      },
+      {
+        "id": "copy-package",
+        "action": "Copy the package over the site folder; the package has no Web.config, so the live one stays. Pages the PRs deleted are not in the package and stay on the site: remove them by hand",
+        "run": "Copy-Item -Recurse -Force -Path (Join-Path {{package_path}} '*') -Destination '<UNKNOWN: site folder>'",
+        "expected": "the copy reports no error",
+        "stop_if": "a file is locked or the copy fails; restore from the backup"
+      },
+      {
+        "id": "start-site",
+        "action": "Start the application pool",
+        "run": "Import-Module WebAdministration; Start-WebAppPool -Name '<UNKNOWN: application pool>'",
+        "expected": "the pool state is Started",
+        "stop_if": "the pool does not start"
+      },
+      {
+        "id": "migrations-after",
+        "action": "Run the database scripts that go after the switch",
+        "run": "{{migrations}}",
+        "expected": "every script reports success",
+        "stop_if": "any script fails"
+      }
+    ],
+    "verify": [
+      {
+        "id": "site-available",
+        "action": "Open the site's base URL in a browser and log in",
+        "expected": "the home page loads with no error page",
+        "stop_if": "an error page, HTTP 500 or a login that fails"
+      }
+    ],
+    "rollback": [
+      {
+        "id": "migrations-rollback",
+        "action": "Run the rollback database scripts",
+        "run": "{{migrations}}",
+        "expected": "every script reports success",
+        "stop_if": "any script fails; restore the database backup instead"
+      },
+      {
+        "id": "restore-site",
+        "action": "Stop the pool, copy the backup folder back over the site folder, start the pool",
+        "run": "Import-Module WebAdministration; Stop-WebAppPool -Name '<UNKNOWN: application pool>'; Copy-Item -Recurse -Force -Path '<UNKNOWN: backup folder from the backup step>\\*' -Destination '<UNKNOWN: site folder>'; Start-WebAppPool -Name '<UNKNOWN: application pool>'",
+        "expected": "the site shows the previous version",
+        "stop_if": "the copy fails; restore by hand from the backup folder"
+      }
+    ]
+  },
+  "rehearsal": ["curl.exe -f -s -o NUL {{site_url}}"]
+}

@@ -1,0 +1,38 @@
+{
+  "commands": {
+    "install": "dotnet restore",
+    "build": "dotnet build --no-restore -c Release",
+    "test": "dotnet test --no-build -c Release --results-directory TestResults --logger \"junit;LogFileName=junit.xml\"",
+    "test_report": "TestResults/junit.xml",
+    "package": "dotnet publish -c Release -o {{out}}",
+    "package_output": "{{out}}",
+    "start_site": null
+  },
+  "change_kinds": [
+    {
+      "kind": "dependency",
+      "regex": "(\\.(cs|vb|fs)proj|(^|/)(packages\\.config|Directory\\.Packages\\.props|nuget\\.config|global\\.json|packages\\.lock\\.json))$"
+    },
+    {
+      "kind": "config",
+      "regex": "(^|/)(appsettings[^/]*\\.json|web\\.config|app\\.config)$"
+    },
+    {
+      "kind": "migration",
+      "regex": "(^|/)Migrations?/"
+    },
+    {
+      "kind": "test",
+      "regex": "(^|/)[^/]*\\.Tests?/"
+    }
+  ],
+  "config_read_patterns": [
+    "Configuration\\[[\"']([^\"']+)[\"']\\]",
+    "GetValue<[^>]+>\\([\"']([^\"']+)[\"']",
+    "Environment\\.GetEnvironmentVariable\\([\"']([^\"']+)[\"']"
+  ],
+  "smoke": {
+    "login_url_regex": "/(login|signin)\\b",
+    "allow_origins": []
+  }
+}

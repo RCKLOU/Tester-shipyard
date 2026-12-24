@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>合成首頁</title>
+<script>var m=document.cookie.match(/syn_role=(\w+)/);if(!m)location.href='/login.html';</script>
+<h1 id="title">合成首頁</h1>
+<nav><a id="nav-query" href="/query.html">查詢</a> <a id="nav-admin" href="/admin.html" style="display:none">管理</a> <a id="nav-ext" href="http://example.com/">外部連結</a> <a id="logout" href="/login.html" onclick="document.cookie='syn_role=;path=/;max-age=0'">登出</a></nav>
+<script>if(m&&m[1]==='admin')document.getElementById('nav-admin').style.display='inline';document.getElementById('title').textContent+='（'+(m?m[1]:'')+'）';</script>

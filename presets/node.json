@@ -1,0 +1,22 @@
+{
+  "commands": {
+    "install": "npm ci",
+    "build": "npm run build --if-present",
+    "test": "npm test",
+    "test_report": "reports/junit.xml",
+    "package": "npm pack --pack-destination {{out}}",
+    "package_output": "{{out}}",
+    "start_site": null
+  },
+  "change_kinds": [
+    { "kind": "dependency", "regex": "(^|/)(package(-lock)?\\.json|pnpm-lock\\.yaml|yarn\\.lock)$" },
+    { "kind": "config", "regex": "(^|/)(\\.env(\\..*)?|config/.*\\.(json|ya?ml))$" },
+    { "kind": "migration", "regex": "(^|/)migrations?/" },
+    { "kind": "test", "regex": "(^|/)(__tests__|tests?)/|\\.(test|spec)\\.[jt]sx?$" }
+  ],
+  "config_read_patterns": [
+    "process\\.env\\.([A-Z0-9_]+)",
+    "process\\.env\\[['\"]([^'\"]+)['\"]\\]"
+  ],
+  "smoke": { "login_url_regex": "/(login|signin)\\b", "allow_origins": [] }
+}

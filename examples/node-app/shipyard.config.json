@@ -1,0 +1,8 @@
+{
+  "preset": "node",
+  "commands": {
+    "build": null,
+    "start_site": "node serve.js",
+    "stage_start": "node serve.js"
+  }
+}
