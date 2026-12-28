@@ -37,7 +37,7 @@ test('write-manifest records name, version, time and a sha256 per file; check th
   const n = writeManifest(root);
   expect(n).toBe(5);
   const m = JSON.parse(fs.readFileSync(manifestFile(), 'utf8'));
-  expect(m).toMatchObject({ name: 'shipyard-oss', version: 'shipyard-oss/0.1.0' });
+  expect(m).toMatchObject({ name: 'shipyard-oss', version: 'shipyard-oss/0.1.1' });
   expect(m.generated_at).toMatch(/^\d{4}-\d\d-\d\dT.*Z$/);
   expect(m.files['skill/SKILL.md']).toBe(sha256Text('skill\n'));
   expect(checkIntegrity(root)).toEqual({ ok: true, checked: 5, problems: [] });
@@ -61,7 +61,7 @@ test('a manifest of another version is a problem', () => {
   writeManifest(root);
   const m = JSON.parse(fs.readFileSync(manifestFile(), 'utf8'));
   fs.writeFileSync(manifestFile(), JSON.stringify({ ...m, version: 'shipyard-oss/0.0.1' }));
-  expect(checkIntegrity(root).problems).toEqual(['manifest version shipyard-oss/0.0.1 != script version shipyard-oss/0.1.0']);
+  expect(checkIntegrity(root).problems).toEqual(['manifest version shipyard-oss/0.0.1 != script version shipyard-oss/0.1.1']);
 });
 
 test('the integrity command: write-manifest answers DONE, the plain call answers PASS', async () => {

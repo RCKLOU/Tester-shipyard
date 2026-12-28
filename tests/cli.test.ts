@@ -3,7 +3,7 @@ import { register } from '../src/commands/index.js';
 import { runCli } from './helpers/cli.js';
 import { runMain } from '../src/cli.js';
 
-const expected = { command: 'version', status: 'OK', version: 'shipyard-oss/0.1.0' };
+const expected = { command: 'version', status: 'OK', version: 'shipyard-oss/0.1.1' };
 
 test('version prints one JSON object and exits 0', async () => {
   const r = await runCli(['version']);

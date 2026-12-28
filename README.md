@@ -1,6 +1,6 @@
 # shipyard-oss
 
-[繁體中文](README.zh-TW.md)
+[繁體中文](docs/zh-TW/README.md)
 
 shipyard-oss is a command-line tool that checks a pull request before it ships. It reads what the PR changes, runs your tests, opens the test site in a visible browser for a smoke test, builds and verifies a package, and writes the hand-over documents. People make every decision; the tool records them. It never deploys, commits or pushes.
 

@@ -7,16 +7,21 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const built = fs.existsSync(path.join(ROOT, 'dist', 'cli.js'));
 
 (built ? test : test.skip)(
-  built ? 'npm pack ships the CLI, both READMEs and the templates, and no source, tests or docs' : 'npm pack contents (skipped: run npm run build first)',
+  built ? 'npm pack ships the CLI, the README and the templates, and no source, tests or docs' : 'npm pack contents (skipped: run npm run build first)',
   () => {
     const r = spawnSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: ROOT, encoding: 'utf8', shell: process.platform === 'win32' });
     expect(r.status, r.stderr).toBe(0);
     const files: string[] = JSON.parse(r.stdout)[0].files.map((f: { path: string }) => f.path.split(path.sep).join('/'));
-    for (const f of ['dist/cli.js', 'README.md', 'README.zh-TW.md', 'LICENSE', 'package.json', 'templates/pr/gitlab.md']) expect(files).toContain(f);
+    for (const f of ['dist/cli.js', 'README.md', 'LICENSE', 'package.json', 'templates/pr/gitlab.md']) expect(files).toContain(f);
     expect(files.filter((f) => /^(src|tests|legacy|docs|examples|tools|\.github)\//.test(f))).toEqual([]);
   },
   60000,
 );
+
+// npm publish shows the first README.* that its glob returns, in no fixed order; a second one at the root can win.
+test('the root holds one README, so the npm page shows the English one', () => {
+  expect(fs.readdirSync(ROOT).filter((f) => /^readme(\..*)?$/i.test(f))).toEqual(['README.md']);
+});
 
 test('package.json points at the public repository and builds before publish', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));

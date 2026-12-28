@@ -1,6 +1,6 @@
 {
   "name": "shipyard-oss",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Delivery-gate CLI: test a PR before merge, package, and hand over.",
   "license": "MIT",
   "repository": {

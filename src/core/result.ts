@@ -1,4 +1,4 @@
-export const ENGINE_VERSION = 'shipyard-oss/0.1.0';
+export const ENGINE_VERSION = 'shipyard-oss/0.1.1';
 
 export type Status = 'PASS' | 'OK' | 'DONE' | 'NEED_USER' | 'BLOCKED' | 'FAIL' | 'ERROR';
 

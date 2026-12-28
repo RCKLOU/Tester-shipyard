@@ -5,14 +5,14 @@ import { expect, test } from 'vitest';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const EN = path.join(ROOT, 'docs', 'en');
 const ZH = path.join(ROOT, 'docs', 'zh-TW');
-const list = (dir: string) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort() : []);
+const list = (dir: string) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md').sort() : []);
 const read = (p: string) => fs.readFileSync(p, 'utf8');
 const sections = (p: string) => read(p).split(/\r?\n/).filter((l) => l.startsWith('## ')).length;
 
-/** Every public doc: the two READMEs and the files under docs/en and docs/zh-TW. */
+/** Every public doc: the two READMEs and the guides under docs/en and docs/zh-TW. */
 const docs = () => [
   path.join(ROOT, 'README.md'),
-  path.join(ROOT, 'README.zh-TW.md'),
+  path.join(ZH, 'README.md'),
   ...list(EN).map((f) => path.join(EN, f)),
   ...list(ZH).map((f) => path.join(ZH, f)),
 ];
@@ -30,8 +30,8 @@ test('each guide has the same number of sections in both languages', () => {
 });
 
 test('the two READMEs link to each other', () => {
-  expect(read(path.join(ROOT, 'README.md'))).toContain('(README.zh-TW.md)');
-  expect(read(path.join(ROOT, 'README.zh-TW.md'))).toContain('(README.md)');
+  expect(read(path.join(ROOT, 'README.md'))).toContain('(docs/zh-TW/README.md)');
+  expect(read(path.join(ZH, 'README.md'))).toContain('(../../README.md)');
 });
 
 test('every relative link in the public docs points to a file that exists', () => {
